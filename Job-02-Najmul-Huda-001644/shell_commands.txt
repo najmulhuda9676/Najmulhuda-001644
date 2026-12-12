@@ -1,0 +1,27 @@
+# Run: python manage.py shell
+from clinic.models import Department, Doctor, PatientProfile, AppointmentRequest
+from django.db.models import Count
+from datetime import date
+# Single record, then multiple records (run on a fresh database OR use loaddata, not both)
+med, _ = Department.objects.get_or_create(name='Medicine Department', defaults={'floor':1})
+child, _ = Department.objects.get_or_create(name='Child Care Department', defaults={'floor':2})
+Doctor.objects.create(name='Dr. Rafiq Ahmed', department=med, specialization='Medicine', joining_date=date(2016,5,1), consultation_fee=800, is_available=True)
+Doctor.objects.bulk_create([
+    Doctor(name='Dr. Salma Begum', department=med, specialization='Skin', joining_date=date(2019,8,15), consultation_fee=1000, is_available=False),
+    Doctor(name='Dr. Tanvir Hasan', department=child, specialization='Child', joining_date=date(2014,1,10), consultation_fee=900, is_available=True),
+    Doctor(name='Dr. Nusrat Jahan', department=child, specialization='Eye', joining_date=date(2021,3,20), consultation_fee=700, is_available=True),
+])
+# CRUD demonstration on temporary data; keep the original four doctors intact.
+tmp = Doctor.objects.create(name='Temporary doctor',department=med,specialization='Medicine',joining_date=date.today(),consultation_fee=500)
+Doctor.objects.get(pk=tmp.pk)
+Doctor.objects.filter(pk=tmp.pk).update(consultation_fee=600)
+Doctor.objects.filter(pk=tmp.pk).delete()
+# Queries: related records, count, order, custom manager
+list(med.doctors.all())
+list(Doctor.objects.select_related('department'))
+Doctor.objects.count()
+list(Doctor.objects.order_by('consultation_fee'))
+list(Department.objects.annotate(doctor_count=Count('doctors')).values('name','doctor_count'))
+list(Doctor.available.all())
+exit()
+# In terminal: python manage.py dumpdata --exclude contenttypes --exclude auth.permission --indent 2 -o backup.json

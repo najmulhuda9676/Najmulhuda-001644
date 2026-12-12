@@ -1,0 +1,3 @@
+{% extends 'base.html' %}{% block content %}
+<section class="hero p-4 p-md-5 mb-4 rounded-4"><h1>Find the right doctor</h1><p>Browse our {{ total }} doctors by name, department or specialization.</p><a class="btn btn-success" href="{% url 'clinic:doctors' %}">View doctors</a></section>
+<div class="row g-3"><div class="col-md-6"><div class="card p-4"><h2 class="h5">Medicine Department</h2><a href="{% url 'clinic:department' 'Medicine Department' %}">Browse department</a></div></div><div class="col-md-6"><div class="card p-4"><h2 class="h5">Child Care Department</h2><a href="{% url 'clinic:department' 'Child Care Department' %}">Browse department</a></div></div></div>{% endblock %}

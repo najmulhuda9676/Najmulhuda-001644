@@ -1,0 +1,19 @@
+{% extends 'clinic/base.html' %}
+{% block title %}{{ doctor.name }} - Green Life Clinic{% endblock %}
+{% block content %}
+<div class="card shadow-sm">
+  <div class="card-header bg-success text-white"><h3 class="mb-0">{{ doctor.name }}</h3></div>
+  <ul class="list-group list-group-flush">
+    <li class="list-group-item"><strong>Department:</strong> {{ doctor.department }}</li>
+    <li class="list-group-item"><strong>Specialization:</strong> {{ doctor.specialization }}</li>
+    <li class="list-group-item"><strong>Joining date:</strong> {{ doctor.joining_date|date:"F d, Y" }}
+        ({{ doctor.joining_date|timesince }} ago)</li>
+    <li class="list-group-item"><strong>Consultation fee:</strong> {{ doctor.fee|floatformat:2 }} BDT</li>
+    <li class="list-group-item"><strong>Available:</strong> {{ doctor.available|yesno:"Yes,No" }}</li>
+  </ul>
+  <div class="card-footer">
+    <a class="btn btn-outline-secondary" href="{% url 'clinic:doctor_list' %}">Back to list</a>
+    <a class="btn btn-success" href="{% url 'clinic:enquiry' %}">Send enquiry</a>
+  </div>
+</div>
+{% endblock %}

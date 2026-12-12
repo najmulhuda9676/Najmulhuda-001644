@@ -1,0 +1,27 @@
+{% extends 'clinic/base.html' %}
+{% block title %}Enquiry - Green Life Clinic{% endblock %}
+{% block content %}
+<h2 class="mb-3">Send an Enquiry</h2>
+<form method="post" novalidate class="col-12 col-md-8 col-lg-6">
+  {% csrf_token %}
+  <div class="mb-3">
+    <label for="name" class="form-label">Name</label>
+    <input type="text" id="name" name="name" value="{{ values.name|default:'' }}"
+           class="form-control {% if errors.name %}is-invalid{% endif %}">
+    {% if errors.name %}<div class="invalid-feedback">{{ errors.name }}</div>{% endif %}
+  </div>
+  <div class="mb-3">
+    <label for="email" class="form-label">Email</label>
+    <input type="email" id="email" name="email" value="{{ values.email|default:'' }}"
+           class="form-control {% if errors.email %}is-invalid{% endif %}">
+    {% if errors.email %}<div class="invalid-feedback">{{ errors.email }}</div>{% endif %}
+  </div>
+  <div class="mb-3">
+    <label for="message" class="form-label">Message</label>
+    <textarea id="message" name="message" rows="4"
+              class="form-control {% if errors.message %}is-invalid{% endif %}">{{ values.message|default:'' }}</textarea>
+    {% if errors.message %}<div class="invalid-feedback">{{ errors.message }}</div>{% endif %}
+  </div>
+  <button type="submit" class="btn btn-success">Send</button>
+</form>
+{% endblock %}

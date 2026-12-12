@@ -1,0 +1,66 @@
+[
+  {
+    "model": "clinic.department",
+    "pk": 1,
+    "fields": {
+      "name": "Medicine Department",
+      "floor": 1
+    }
+  },
+  {
+    "model": "clinic.department",
+    "pk": 2,
+    "fields": {
+      "name": "Child Care Department",
+      "floor": 2
+    }
+  },
+  {
+    "model": "clinic.doctor",
+    "pk": 1,
+    "fields": {
+      "name": "Dr. Rafiq Ahmed",
+      "department": 1,
+      "specialization": "Medicine",
+      "joining_date": "2016-05-01",
+      "consultation_fee": "800",
+      "is_available": true
+    }
+  },
+  {
+    "model": "clinic.doctor",
+    "pk": 2,
+    "fields": {
+      "name": "Dr. Salma Begum",
+      "department": 1,
+      "specialization": "Skin",
+      "joining_date": "2019-08-15",
+      "consultation_fee": "1000",
+      "is_available": false
+    }
+  },
+  {
+    "model": "clinic.doctor",
+    "pk": 3,
+    "fields": {
+      "name": "Dr. Tanvir Hasan",
+      "department": 2,
+      "specialization": "Child",
+      "joining_date": "2014-01-10",
+      "consultation_fee": "900",
+      "is_available": true
+    }
+  },
+  {
+    "model": "clinic.doctor",
+    "pk": 4,
+    "fields": {
+      "name": "Dr. Nusrat Jahan",
+      "department": 2,
+      "specialization": "Eye",
+      "joining_date": "2021-03-20",
+      "consultation_fee": "700",
+      "is_available": true
+    }
+  }
+]

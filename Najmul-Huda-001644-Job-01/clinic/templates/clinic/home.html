@@ -1,0 +1,16 @@
+{% extends 'clinic/base.html' %}
+{% block title %}Home - Green Life Clinic{% endblock %}
+{% block content %}
+<div class="p-4 mb-4 bg-light rounded-3 text-center">
+  <h1 class="display-6">Welcome to Green Life Clinic</h1>
+  <p class="lead">{{ doctors|length }} doctors &middot; {{ available_count }} available today</p>
+  <a class="btn btn-success" href="{% url 'clinic:doctor_list' %}">Find a doctor</a>
+</div>
+<div class="row g-3">
+  {% for doctor in doctors %}
+  <div class="col-12 col-md-6 col-lg-3">
+    {% include 'clinic/_doctor_card.html' %}
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}

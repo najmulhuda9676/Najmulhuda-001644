@@ -1,0 +1,17 @@
+{% extends 'clinic/base.html' %}
+{% block title %}Doctors - Green Life Clinic{% endblock %}
+{% block content %}
+<h2 class="mb-3">Our Doctors</h2>
+<form method="get" action="{% url 'clinic:doctor_list' %}" class="row g-2 mb-3">
+  <div class="col-12 col-md-8">
+    <input type="text" name="q" value="{{ query }}" class="form-control"
+           placeholder="Search by name or specialization">
+  </div>
+  <div class="col-auto"><button class="btn btn-success" type="submit">Search</button></div>
+  <div class="col-auto"><a class="btn btn-outline-secondary" href="{% url 'clinic:doctor_list' %}">Reset</a></div>
+</form>
+{% if query %}
+  <div class="alert alert-info">{{ doctors|length }} result{{ doctors|length|pluralize }} for "{{ query }}"</div>
+{% endif %}
+{% include 'clinic/_doctor_table.html' %}
+{% endblock %}

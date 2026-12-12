@@ -1,0 +1,18 @@
+{% load static %}
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}Green Life Clinic{% endblock %}</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link rel="stylesheet" href="{% static 'clinic/style.css' %}"></head>
+<body><nav class="navbar navbar-expand-lg navbar-dark bg-success"><div class="container">
+<a class="navbar-brand" href="{% url 'clinic:home' %}"><img width="34" height="34" src="{% static 'clinic/logo.svg' %}" alt="Clinic logo"> Green Life Clinic</a>
+<button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#nav" aria-controls="nav" aria-label="Toggle navigation"><span class="navbar-toggler-icon"></span></button>
+<div class="collapse navbar-collapse" id="nav"><ul class="navbar-nav ms-auto">
+<li class="nav-item"><a class="nav-link" href="{% url 'clinic:home' %}">Home</a></li>
+<li class="nav-item"><a class="nav-link" href="{% url 'clinic:doctors' %}">Doctors</a></li>
+<li class="nav-item"><a class="nav-link" href="{% url 'clinic:about' %}">About</a></li>
+<li class="nav-item"><a class="nav-link" href="{% url 'clinic:enquiry' %}">Enquiry</a></li>
+{% if user.is_authenticated %}{% if user.is_staff %}<li><a class="nav-link" href="{% url 'clinic:manage_doctors' %}">Staff doctors</a></li><li><a class="nav-link" href="{% url 'clinic:manage_appointments' %}">Staff requests</a></li>{% else %}<li><a class="nav-link" href="{% url 'clinic:profile' %}">Profile</a></li><li><a class="nav-link" href="{% url 'clinic:appointment_create' %}">Request</a></li><li><a class="nav-link" href="{% url 'clinic:my_appointments' %}">My requests</a></li>{% endif %}<li><form method="post" action="{% url 'clinic:logout' %}">{% csrf_token %}<button class="btn btn-outline-light">Logout</button></form></li>{% else %}<li><a class="nav-link" href="{% url 'clinic:register' %}">Register</a></li><li><a class="nav-link" href="{% url 'clinic:login' %}">Login</a></li>{% endif %}
+</ul></div></div></nav>
+<main class="container py-4">{% for message in messages %}<div class="alert alert-info" role="alert">{{ message }}</div>{% endfor %}{% block content %}{% endblock %}</main>
+<footer class="container border-top py-3 text-muted">Green Life Clinic | Practical examination project</footer>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script><script src="{% static 'clinic/main.js' %}"></script></body></html>

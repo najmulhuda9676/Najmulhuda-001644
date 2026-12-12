@@ -1,0 +1,16 @@
+<div class="card h-100 shadow-sm">
+  <div class="card-body">
+    <h5 class="card-title">{{ doctor.name }}</h5>
+    <h6 class="card-subtitle mb-2 text-muted">{{ doctor.department|upper }}</h6>
+    <p class="card-text mb-1">Specialization: <strong>{{ doctor.specialization|title }}</strong></p>
+    <p class="card-text mb-1">Fee: {{ doctor.fee|floatformat:2 }} BDT</p>
+    <p class="card-text">
+      <span class="badge {% if doctor.available %}bg-success{% else %}bg-secondary{% endif %}">
+        {{ doctor.available|yesno:"Available,Not available" }}
+      </span>
+    </p>
+  </div>
+  <div class="card-footer bg-transparent border-0">
+    <a href="{% url 'clinic:doctor_detail' doctor.id %}" class="btn btn-outline-success btn-sm">View details</a>
+  </div>
+</div>
