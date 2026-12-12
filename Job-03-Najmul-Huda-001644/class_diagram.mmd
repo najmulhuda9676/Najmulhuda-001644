@@ -1,0 +1,41 @@
+classDiagram
+class User {
+  +id: BigAutoField
+  +username: CharField
+  +email: EmailField
+  +password: hashed
+  +is_active: Boolean
+  +is_staff: Boolean
+}
+class Department {
+  +id: BigAutoField
+  +name: CharField
+  +floor: PositiveSmallIntegerField
+}
+class Doctor {
+  +id: BigAutoField
+  +name: CharField
+  +department: ForeignKey
+  +specialization: CharField
+  +joining_date: DateField
+  +consultation_fee: DecimalField
+  +is_available: BooleanField
+}
+class PatientProfile {
+  +id: BigAutoField
+  +user: OneToOneField
+  +phone: CharField
+  +address: TextField
+}
+class AppointmentRequest {
+  +id: BigAutoField
+  +patient: ForeignKey
+  +doctor: ForeignKey
+  +appointment_date: DateField
+  +problem: TextField
+  +status: CharField
+}
+Department "1" --> "0..*" Doctor
+User "1" --> "0..1" PatientProfile
+User "1" --> "0..*" AppointmentRequest
+Doctor "1" --> "0..*" AppointmentRequest

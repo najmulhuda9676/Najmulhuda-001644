@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="referrer" content="no-referrer"><title>Green Life | API Tester</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f2f5f4;color:#18332d;font:15px/1.5 system-ui,sans-serif}header{background:#125e4c;color:white;padding:25px 5%}h1{margin:0;font-size:26px}header p{margin:5px 0 0;color:#d7eee6}main{max-width:1080px;margin:22px auto;padding:0 16px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:14px}section{background:white;border:1px solid #d6e1dc;border-radius:10px;padding:17px;margin-bottom:14px}h2{font-size:17px;margin:0 0 12px}label{display:block;font-size:12px;font-weight:600;margin-top:8px}input,select,textarea{width:100%;padding:9px;border:1px solid #aebfb7;border-radius:5px;font:inherit;background:white;color:inherit}button{border:0;border-radius:5px;background:#13745b;color:white;padding:10px 14px;font:600 14px system-ui;cursor:pointer;margin-top:10px}button.alt{background:#e3eee9;color:#145b48}button:disabled{opacity:.6}pre{background:#142b26;color:#e3f6ed;padding:16px;border-radius:6px;overflow:auto;min-height:100px;white-space:pre-wrap;overflow-wrap:anywhere}textarea{font:13px monospace;min-height:130px}small{color:#53675f}.line{display:flex;gap:9px;align-items:end}.line>*{flex:1}a{color:#14634f}#status{font-weight:bold}footer{padding:8px 0;color:#53675f;font-size:12px}
+</style></head><body><header><h1>Green Life Clinic</h1><p>Job 03 • REST API testing dashboard</p></header><main>
+<section><label for="base">Server base URL</label><input id="base" value="http://127.0.0.1:8000"><small>Open this page from Django at <code>/</code> to avoid CORS issues. <a href="/admin/">Django admin</a></small></section>
+<div class="grid">
+<section><h2>01 · Register</h2><form id="reg"><label>Username<input name="username" required></label><label>Email<input type="email" name="email" required></label><label>Password<input type="password" name="password" required minlength="8"></label><button>Register</button></form><small>POST /api/register</small></section>
+<section><h2>02 · Activate</h2><form id="act"><label>Email<input name="email" type="email" required></label><label>Activation token<input name="token" required></label><button>Activate account</button></form><small>POST /api/active · activation token is not a login token.</small></section>
+<section><h2>03 · Login</h2><form id="log"><label>Username<input name="username" required></label><label>Password<input name="password" type="password" required></label><button>Login</button></form><small>POST /api/login</small></section>
+</div>
+<section><h2>04 · Authentication header</h2><label for="key">API login token (not activation token)</label><input id="key" placeholder="Paste login token"><button class="alt" id="clear">Clear token</button> <small>Sent as <code>token: Token &lt;key&gt;</code>. Token is kept only on this page.</small></section>
+<section><h2>05 · Request builder</h2><label for="preset">Example request</label><select id="preset"></select><div class="line"><div><label for="method">Method</label><select id="method"><option>GET</option><option>POST</option><option>PATCH</option><option>PUT</option><option>DELETE</option></select></div><div style="flex:3"><label for="path">Endpoint</label><input id="path" value="/api/doctors/"></div></div><label for="body">JSON request body</label><textarea id="body" spellcheck="false"></textarea><label><input id="auth" type="checkbox" checked style="width:auto"> Include custom token header</label><button id="send">Send request</button></section>
+<section><h2>06 · Response</h2><div id="status" role="status">Ready</div><pre id="output">Send a request to see the response.</pre></section>
+<footer>Exam demo • use sample records only; DELETE removes a real record. For live use, configure HTTPS and SMTP.</footer></main>
+<script>
+const $ = id => document.getElementById(id);
+if(location.protocol.startsWith('http')) $('base').value=location.origin;
+const presets=[['List doctors','GET','/api/doctors/'],['List departments','GET','/api/departments/'],['Search doctors','GET','/api/doctors/?search=Rafiq'],['Search department','GET','/api/doctors/?search=Medicine'],['Filter doctors','GET','/api/doctors/?specialization=Medicine&is_available=true'],['Page 1','GET','/api/doctors/?page=1'],['Doctor details','GET','/api/doctors/1/'],['Create doctor','POST','/api/doctors/',{name:'Dr. Exam Test',department:1,specialization:'Medicine',joining_date:'2024-01-01',consultation_fee:'500.00',is_available:true}],['Update doctor (change ID)','PATCH','/api/doctors/5/',{consultation_fee:'650.00'}],['Delete doctor (change ID)','DELETE','/api/doctors/5/'],['List appointments','GET','/api/appointments/'],['Request appointment','POST','/api/appointments/',{doctor:1,appointment_date:new Date(Date.now()+86400000).toISOString().slice(0,10),problem:'General checkup'}],['Approve appointment (staff)','PATCH','/api/appointments/1/',{status:'Approved'}],['Reject appointment (staff)','PATCH','/api/appointments/1/',{status:'Rejected'}]];
+presets.forEach((p,i)=>{const o=document.createElement('option');o.value=i;o.textContent=p[0];$('preset').append(o)});
+function loadPreset(){const [,method,path,body]=presets[Number($('preset').value)];$('method').value=method;$('path').value=path;$('body').value=body?JSON.stringify(body,null,2):'';}
+$('preset').onchange=loadPreset;loadPreset();
+const params=new URLSearchParams(location.search);
+if(params.has('token')){ $('act').elements.email.value=params.get('email')||'';$('act').elements.token.value=params.get('token');history.replaceState(null,'',location.pathname); }
+function show(status,body){$('status').textContent=status;$('output').textContent=typeof body==='string'?body:JSON.stringify(body,null,2);}
+async function send(method,path,body,auth=false){
+ const start=performance.now();
+ try{
+  if(!path.startsWith('/api/'))throw Error('Use a relative /api/ endpoint.');
+  const base=new URL($('base').value);const url=new URL(path,base.origin);
+  if(url.origin!==base.origin||!url.pathname.startsWith('/api/'))throw Error('Invalid API path.');
+  const headers={Accept:'application/json'};
+  if(auth&&$('key').value.trim()) headers.token='Token '+$('key').value.trim().replace(/^Token\s+/i,'');
+  const options={method,headers,redirect:'error',credentials:'omit'};
+  if(body!==undefined){headers['Content-Type']='application/json';options.body=JSON.stringify(body);}
+  const r=await fetch(url,options);const raw=await r.text();let data;try{data=JSON.parse(raw)}catch{data=raw||'(No content)'};
+  show(`${r.status} ${r.statusText} · ${Math.round(performance.now()-start)} ms`,data);return {ok:r.ok,data};
+ }catch(e){show('Request failed',e.message);return {ok:false};}
+}
+function form(id,path,after){$(id).onsubmit=async e=>{e.preventDefault();const button=e.submitter;button.disabled=true;try{const payload=Object.fromEntries(new FormData(e.currentTarget));const r=await send('POST',path,payload);if(r.ok)after(r.data,payload);}finally{button.disabled=false;}}}
+form('reg','/api/register',(data,p)=>{$('act').elements.email.value=data.email;$('act').elements.token.value=data.token||'';$('log').elements.username.value=p.username;});
+form('act','/api/active',()=>{$('act').elements.token.value='';});
+form('log','/api/login',data=>{$('key').value=data.token;});
+$('clear').onclick=()=>{$('key').value='';};
+$('send').onclick=async()=>{const m=$('method').value;if(m==='DELETE'&&!confirm('Delete this record? Check the ID first.'))return;let data;try{if(['POST','PUT','PATCH'].includes(m))data=JSON.parse($('body').value||'{}');}catch(e){show('Invalid JSON',e.message);return;}$('send').disabled=true;try{await send(m,$('path').value,data,$('auth').checked);}finally{$('send').disabled=false;}};
+</script></body></html>
